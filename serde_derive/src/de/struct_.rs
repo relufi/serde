@@ -265,10 +265,12 @@ fn deserialize_map(
             };
             quote! {
                 __Field::#name => {
+                    let _remp = #visit;
                     if _serde::#private::Option::is_some(&#name) {
-                        return _serde::#private::Err(<__A::Error as _serde::de::Error>::duplicate_field(#deser_name));
+                        // return _serde::#private::Err(<__A::Error as _serde::de::Error>::duplicate_field(#deser_name));
+                        continue;
                     }
-                    #name = _serde::#private::Some(#visit);
+                    #name = _serde::#private::Some(_remp);
                 }
             }
         });
@@ -567,10 +569,11 @@ fn deserialize_map_in_place(
             };
             quote! {
                 __Field::#name => {
-                    if #name {
-                        return _serde::#private::Err(<__A::Error as _serde::de::Error>::duplicate_field(#deser_name));
-                    }
                     #visit;
+                    if #name {
+                        // return _serde::#private::Err(<__A::Error as _serde::de::Error>::duplicate_field(#deser_name));
+                        continue;
+                    }
                     #name = true;
                 }
             }
